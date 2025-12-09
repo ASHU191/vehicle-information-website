@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Vehicles - VehicleHub</title>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --neutral-50: #f9fafb;
+            --neutral-100: #f3f4f6;
+            --neutral-200: #e5e7eb;
+            --neutral-600: #4b5563;
+            --neutral-800: #1f2937;
+            --neutral-900: #111827;
+            --white: #ffffff;
+            --border-radius: 8px;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--neutral-50);
+            color: var(--neutral-900);
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--neutral-200);
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav-link {
+            color: var(--neutral-600);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: var(--neutral-100);
+            color: var(--neutral-900);
+            border: 1px solid var(--neutral-200);
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-200);
+        }
+
+        .empty-state {
+            background: var(--white);
+            padding: 3rem 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-state h2 {
+            margin-bottom: 0.5rem;
+            color: var(--neutral-800);
+        }
+
+        .empty-state p {
+            color: var(--neutral-600);
+            margin-bottom: 1.5rem;
+        }
+
+        .comparison-table {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: var(--neutral-100);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--neutral-100);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .spec-name {
+            font-weight: 600;
+            color: var(--neutral-800);
+            background: var(--neutral-50);
+            width: 180px;
+            min-width: 180px;
+        }
+
+        .vehicle-column {
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .vehicle-header-cell {
+            padding: 0;
+        }
+
+        .vehicle-card-mini {
+            padding: 1rem;
+            text-align: center;
+            background: var(--primary);
+            color: var(--white);
+            position: relative;
+        }
+
+        .vehicle-card-mini .remove-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: var(--white);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.2s;
+        }
+
+        .vehicle-card-mini .remove-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .vehicle-title-mini {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .vehicle-year-mini {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .vehicle-image-mini {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            margin: 1rem 0;
+        }
+
+        .value-highlight {
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .value-difference {
+            font-weight: 600;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .spec-name {
+                width: 120px;
+                min-width: 120px;
+                font-size: 0.85rem;
+            }
+
+            .vehicle-column {
+                min-width: 150px;
+                font-size: 0.85rem;
+            }
+
+            .vehicle-card-mini {
+                padding: 0.75rem;
+            }
+
+            .vehicle-image-mini {
+                height: 100px;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Vehicle Data -->
+    <script>
+        const vehiclesData = [
+            {
+                id: "v001",
+                make: "Toyota",
+                model: "Corolla",
+                year: 2023,
+                price: 32000,
+                fuel: "Petrol",
+                transmission: "Automatic",
+                mileage: "12 km/l",
+                body: "Sedan",
+                engine: "1.8L",
+                horsepower: 140,
+                colors: ["White", "Black", "Blue"],
+                images: ["https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=800&q=80"],
+                features: ["ABS", "Airbags", "Apple CarPlay", "Cruise Control"],
+                description: "Reliable and fuel-efficient sedan, perfect for daily commutes.",
+                condition: "New"
+            },
+            {
+                id: "v002",
+                make: "Honda",
+                model: "Civic",
+                year: 2022,
+                price: 28500,
+                fuel: "Petrol",
+                transmission: "Manual",
+                mileage: "14 km/l",
+                body: "Sedan",
+                engine: "2.0L",
+                horsepower: 158,
+                colors: ["Silver", "Red", "Gray"],
+                images: ["https://images.unsplash.com/photo-1549399542-7e3f8b83ad38?w=800&q=80"],
+                features: ["ABS", "Airbags", "Bluetooth", "Reversing Camera"],
+                description: "Sporty and efficient sedan with excellent handling.",
+                condition: "Used"
+            },
+            {
+                id: "v003",
+                make: "Ford",
+                model: "F-150",
+                year: 2023,
+                price: 52000,
+                fuel: "Diesel",
+                transmission: "Automatic",
+                mileage: "8 km/l",
+                body: "Pickup",
+                engine: "3.5L",
+                horsepower: 290,
+                colors: ["Black", "White", "Blue"],
+                images: ["https://images.unsplash.com/photo-1533473359331-35a146dd5309?w=800&q=80"],
+                features: ["ABS", "Airbags", "Tow Hitch", "4WD", "Apple CarPlay"],
+                description: "Powerful pickup truck for work and adventure.",
+                condition: "New"
+            },
+            {
+                id: "v004",
+                make: "Hyundai",
+                model: "Tucson",
+                year: 2023,
+                price: 38000,
+                fuel: "Petrol",
+                transmission: "Automatic",
+                mileage: "11 km/l",
+                body: "SUV",
+                engine: "2.0L",
+                horsepower: 150,
+                colors: ["Pearl White", "Black", "Silver"],
+                images: ["https://images.unsplash.com/photo-1605559424843-9e4c3ca4628c?w=800&q=80"],
+                features: ["ABS", "Airbags", "Panoramic Roof", "Lane Assist", "Blind Spot Monitor"],
+                description: "Modern SUV with advanced safety features.",
+                condition: "New"
+            },
+            {
+                id: "v005",
+                make: "BMW",
+                model: "320i",
+                year: 2021,
+                price: 45000,
+                fuel: "Petrol",
+                transmission: "Automatic",
+                mileage: "13 km/l",
+                body: "Sedan",
+                engine: "2.0L",
+                horsepower: 184,
+                colors: ["Black", "Alpine White", "Mineral Gray"],
+                images: ["https://images.unsplash.com/photo-1549399542-7e3f8b83ad38?w=800&q=80"],
+                features: ["ABS", "Airbags", "Leather Seats", "Sunroof", "Premium Sound"],
+                description: "Luxury sedan with premium features and performance.",
+                condition: "Used"
+            },
+            {
+                id: "v006",
+                make: "Chevrolet",
+                model: "Malibu",
+                year: 2023,
+                price: 35500,
+                fuel: "Petrol",
+                transmission: "Automatic",
+                mileage: "12.5 km/l",
+                body: "Sedan",
+                engine: "1.5L Turbo",
+                horsepower: 160,
+                colors: ["Pearl White", "Nightfall Gray", "Radiant Red"],
+                images: ["https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=800&q=80"],
+                features: ["ABS", "Airbags", "Infotainment System", "Keyless Entry"],
+                description: "Comfortable family sedan with good fuel economy.",
+                condition: "New"
+            }
+        ];
+        window.vehiclesData = vehiclesData;
+    </script>
+
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="logo">VehicleHub</a>
+            <a href="index.html" class="nav-link">Back to Listings</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="page-header">
+            <h1>Compare Vehicles</h1>
+            <button class="btn btn-danger" id="clearBtn" style="display: none;">Clear Comparison</button>
+        </div>
+
+        <div id="compareContent">
+            <!-- Content will be inserted here by JavaScript -->
+        </div>
+    </main>
+
+    <script>
+        // Get compare list from localStorage
+        function getCompareList() {
+            return JSON.parse(localStorage.getItem('compareList')) || [];
+        }
+
+        // Find vehicle by ID
+        function getVehicle(id) {
+            return vehiclesData.find(v => v.id === id);
+        }
+
+        // Render comparison
+        function renderComparison() {
+            const compareList = getCompareList();
+            const container = document.getElementById('compareContent');
+            const clearBtn = document.getElementById('clearBtn');
+
+            if (compareList.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h2>No Vehicles Selected</h2>
+                        <p>Add up to 3 vehicles from the listings to compare their specifications.</p>
+                        <a href="index.html" class="btn btn-secondary">Go to Listings</a>
+                    </div>
+                `;
+                clearBtn.style.display = 'none';
+                return;
+            }
+
+            clearBtn.style.display = 'block';
+
+            // Build comparison table
+            let html = `<div class="comparison-table"><table><thead><tr><th></th>`;
+
+            // Vehicle headers
+            compareList.forEach(vehicle => {
+                html += `
+                    <th class="vehicle-header-cell">
+                        <div class="vehicle-card-mini">
+                            <button class="remove-btn" onclick="removeVehicle('${vehicle.id}')">✕</button>
+                            <div class="vehicle-title-mini">${vehicle.make} ${vehicle.model}</div>
+                            <div class="vehicle-year-mini">${vehicle.year}</div>
+                            <img src="${vehicle.images[0]}" alt="${vehicle.make} ${vehicle.model}" class="vehicle-image-mini">
+                        </div>
+                    </th>
+                `;
+            });
+
+            html += `</tr></thead><tbody>`;
+
+            // Specification rows
+            const specs = [
+                { label: 'Price', key: 'price', format: (v) => `$${v.toLocaleString()}` },
+                { label: 'Year', key: 'year' },
+                { label: 'Engine', key: 'engine' },
+                { label: 'Horsepower', key: 'horsepower', format: (v) => `${v} hp` },
+                { label: 'Transmission', key: 'transmission' },
+                { label: 'Fuel Type', key: 'fuel' },
+                { label: 'Fuel Efficiency', key: 'mileage' },
+                { label: 'Body Type', key: 'body' },
+                { label: 'Condition', key: 'condition' }
+            ];
+
+            specs.forEach(spec => {
+                const values = compareList.map(v => {
+                    const val = v[spec.key];
+                    return spec.format ? spec.format(val) : val;
+                });
+
+                // Find if values differ
+                const allSame = values.every(v => v === values[0]);
+
+                html += `<tr><td class="spec-name">${spec.label}</td>`;
+                compareList.forEach((vehicle, idx) => {
+                    const isHighest = spec.key === 'price' && values[idx] === Math.min(...compareList.map(v => v.price));
+                    const className = isHighest ? 'value-highlight' : '';
+                    html += `<td class="vehicle-column ${className}">${values[idx]}</td>`;
+                });
+                html += `</tr>`;
+            });
+
+            html += `</tbody></table></div>`;
+            container.innerHTML = html;
+        }
+
+        // Remove vehicle from compare
+        function removeVehicle(id) {
+            let list = getCompareList();
+            list = list.filter(v => v.id !== id);
+            localStorage.setItem('compareList', JSON.stringify(list));
+            renderComparison();
+        }
+
+        // Clear all
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            if (confirm('Clear all vehicles from comparison?')) {
+                localStorage.removeItem('compareList');
+                renderComparison();
+            }
+        });
+
+        // Initialize
+        renderComparison();
+    </script>
+</body>
+</html>
